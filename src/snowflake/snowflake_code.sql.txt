@@ -1,0 +1,104 @@
+create database spotify_db;
+
+
+CREATE STAGE my_stage
+url="s3://spotify-etl-project-smit/transformed_data/"
+CREDENTIALS=(AWS_KEY_ID='Hidden' AWS_SECRET_KEY=
+'Hidden');
+
+
+create database spotify_db;
+
+CREATE STAGE my_stage
+url="s3://spotify-etl-project-smit/transformed_data/"
+CREDENTIALS=(AWS_KEY_ID='Hidden Purpose fully ' AWS_SECRET_KEY=
+'Hidden Purpose fully');
+
+create or replace file format csv_file_format
+type='csv'
+field_delimiter=','
+skip_header=1;
+
+
+
+
+create or replace table tblSongs(
+    song_id varchar ,
+    song_name varchar,
+    duration_ms int,
+    url varchar,
+    popularity int,
+    song_added date,
+    album_id varchar,	
+    artist_id varchar );
+    
+select * from SPOTIFY_DB.PUBLIC.TBLSONGS;
+
+
+create or replace table tblartist
+(
+ artist_id varchar,
+ artist_name varchar,
+ external_url varchar
+);
+
+
+select * from tblartist;
+
+
+create or replace table tblalbum(
+album_id varchar,
+name varchar,
+release_date date,
+total_tracks int ,
+url varchar);
+ 
+ 
+ 
+ 
+
+)
+
+CREATE OR REPLACE PIPE SPOTIFY_DB.PIPES.SONG_PIPES
+  AUTO_INGEST = TRUE
+AS
+COPY INTO SPOTIFY_DB.PUBLIC.TBLSONGS
+FROM @SPOTIFY_DB.PUBLIC.MY_STAGE/songs_data/
+FILE_FORMAT = (FORMAT_NAME = 'SPOTIFY_DB.PUBLIC.CSV_FILE_FORMAT');
+
+DESC PIPE SPOTIFY_DB.PIPES.SONG_PIPES;
+
+
+CREATE OR REPLACE PIPE SPOTIFY_DB.PIPES.ARTIST_PIPES
+  AUTO_INGEST = TRUE
+AS
+COPY INTO SPOTIFY_DB.PUBLIC.TBLARTIST
+FROM @SPOTIFY_DB.PUBLIC.MY_STAGE/artist_data/
+FILE_FORMAT = (FORMAT_NAME = 'SPOTIFY_DB.PUBLIC.CSV_FILE_FORMAT');
+
+DESC PIPE SPOTIFY_DB.PIPES.ARTIST_PIPES;
+
+
+CREATE OR REPLACE PIPE SPOTIFY_DB.PIPES.ALBUM_PIPES
+    AUTO_INGEST=TRUE
+AS
+COPY INTO SPOTIFY_DB.PUBLIC.TBLALBUM
+FROM @SPOTIFY_DB.PUBLIC.MY_STAGE/album_data/
+FILE_FORMAT = (FORMAT_NAME = 'SPOTIFY_DB.PUBLIC.CSV_FILE_FORMAT');
+
+
+DESC PIPE SPOTIFY_DB.PIPES.ALBUM_PIPES;
+// Before Running our Lambda all data is 0 
+select * from SPOTIFY_DB.PUBLIC.TBLSONGS;
+select * from SPOTIFY_DB.PUBLIC.TBLALBUM;
+select * from SPOTIFY_DB.PUBLIC.TBLARTIST;
+
+// Lets try it after extracting data from API and  automatic s3 ingestion 
+select * from SPOTIFY_DB.PUBLIC.TBLSONGS;
+select * from SPOTIFY_DB.PUBLIC.TBLALBUM;
+select * from SPOTIFY_DB.PUBLIC.TBLARTIST;
+
+
+
+
+
